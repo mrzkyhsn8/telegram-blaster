@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Telegram PIN Blast Helper Dashboard</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom Style -->
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Sidebar or Header Panel -->
+        <header class="app-header">
+            <div class="logo-area">
+                <div class="icon-wrapper">
+                    <i class="fa-paper-plane-o fa-solid fa-paper-plane logo-icon"></i>
+                </div>
+                <div>
+                    <h1>Telegram PIN Blaster</h1>
+                    <p class="subtitle">Commitment Progress Dashboard Access Delivery</p>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button id="btn-refresh" class="btn btn-secondary">
+                    <i class="fa-solid fa-rotate"></i> Reload Sheet
+                </button>
+            </div>
+        </header>
+
+        <!-- Stats Overview Row -->
+        <section class="stats-container">
+            <div class="stat-card">
+                <div class="stat-icon bg-primary-light">
+                    <i class="fa-solid fa-users text-primary"></i>
+                </div>
+                <div class="stat-info">
+                    <span class="stat-label">Total Karyawan</span>
+                    <span id="stat-total" class="stat-value">0</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon bg-success-light">
+                    <i class="fa-solid fa-circle-check text-success"></i>
+                </div>
+                <div class="stat-info">
+                    <span class="stat-label">Terkirim</span>
+                    <span id="stat-sent" class="stat-value">0</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon bg-warning-light">
+                    <i class="fa-solid fa-clock text-warning"></i>
+                </div>
+                <div class="stat-info">
+                    <span class="stat-label">Pending</span>
+                    <span id="stat-pending" class="stat-value">0</span>
+                </div>
+            </div>
+            <div class="stat-card progress-stat-card">
+                <div class="stat-info-progress">
+                    <div class="progress-text-row">
+                        <span class="stat-label">Progres Delivery</span>
+                        <span id="stat-percent" class="stat-value-percent">0%</span>
+                    </div>
+                    <div class="progress-bar-container">
+                        <div id="progress-bar-fill" class="progress-bar-fill" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <main class="main-content">
+            <!-- Left Side: Configuration & Message Template -->
+            <section class="config-sidebar">
+                <div class="panel">
+                    <div class="panel-header">
+                        <h2><i class="fa-solid fa-gears"></i> Konfigurasi Sumber Data</h2>
+                    </div>
+                    <div class="panel-body">
+                        <div class="form-group">
+                            <label for="sheet-url">URL Google Sheet CSV (Tab "TEST")</label>
+                            <input type="text" id="sheet-url" class="form-input"
+                                value="https://docs.google.com/spreadsheets/d/1EalCiN0K3wGACdQhizqCy8WgMbFWmWekPQxj1JvfqB4/gviz/tq?tqx=out:csv&gid=1059855069"
+                                placeholder="Masukkan URL export CSV Google Sheet">
+                            <small class="form-help">Sheet harus di-share ke public ("Anyone with the link can
+                                view").</small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel message-panel">
+                    <div class="panel-header">
+                        <h2><i class="fa-solid fa-envelope-open-text"></i> Template Pesan</h2>
+                    </div>
+                    <div class="panel-body">
+                        <div class="form-group">
+                            <label for="message-template">Edit Template:</label>
+                            <textarea id="message-template" class="form-input text-area" rows="8">Halo {Nama}👋🏻,
+
+Berikut adalah informasi akses Anda untuk Commitment Progress Dashboard:
+📌 PIN Access: ||{PIN}||
+
+Kamu bisa mengakses dashboard melalui link berikut:
+https://digimasia-dashboard-commitment-prog.vercel.app/
+
+Mohon simpan PIN Access ini dengan baik dan jangan dibagikan kepada orang lain demi keamanan data dashboard Anda. 
+
+Terima kasih!</textarea>
+                            <div class="template-variables">
+                                <span class="badge var-badge" data-var="{Nama}">Nama</span>
+                                <span class="badge var-badge" data-var="{Division}">Division</span>
+                                <span class="badge var-badge" data-var="{Role}">Role</span>
+                                <span class="badge var-badge" data-var="{PIN}">PIN</span>
+                            </div>
+                        </div>
+
+                        <div class="preview-box">
+                            <span class="preview-label">Live Preview (Baris Pertama):</span>
+                            <div id="message-preview" class="preview-content"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Right Side: Contact List & Actions -->
+            <section class="table-area">
+                <div class="panel table-panel">
+                    <div class="table-controls">
+                        <div class="search-box">
+                            <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                            <input type="text" id="search-input" class="search-input"
+                                placeholder="Cari nama, divisi, atau role...">
+                        </div>
+                        <div class="filter-tabs">
+                            <button class="filter-tab active" data-filter="all">Semua</button>
+                            <button class="filter-tab" data-filter="pending">Pending</button>
+                            <button class="filter-tab" data-filter="sent">Terkirim</button>
+                        </div>
+                    </div>
+
+                    <div class="table-wrapper">
+                        <table id="contacts-table">
+                            <thead>
+                                <tr>
+                                    <th>Karyawan</th>
+                                    <th>Divisi & Role</th>
+                                    <th>Metode Pengiriman</th>
+                                    <th>PIN</th>
+                                    <th>Status</th>
+                                    <th>Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="contacts-body">
+                                <tr>
+                                    <td colspan="6" class="table-loading">
+                                        <div class="spinner"></div>
+                                        <span>Memuat data dari Google Sheet...</span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Modal Container for instructions -->
+    <div id="instruction-modal" class="modal-overlay" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-circle-info text-warning"></i> Info Kirim via Nomor HP</h3>
+                <button id="modal-close" class="btn-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>Telegram menerapkan aturan privasi ketat: <strong>Pesan tidak bisa diisi otomatis jika menggunakan
+                        nomor HP</strong> (hanya bisa jika menggunakan Username/Profile URL).</p>
+                <div class="alert-box">
+                    <i class="fa-solid fa-paste"></i>
+                    <span>Teks pesan untuk <strong><span id="modal-employee-name">Nama</span></strong> sudah disalin ke
+                        clipboard!</span>
+                </div>
+                <div class="preview-box" style="margin-bottom: 1rem;">
+                    <span class="preview-label">Teks yang disalin:</span>
+                    <pre id="modal-text-preview" class="preview-content"
+                        style="font-size: 0.8rem; background: rgba(0,0,0,0.2); padding: 8px; border-radius: 6px; overflow-y: auto; max-height: 120px;"></pre>
+                </div>
+                <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 0;">
+                    Langkah berikutnya:
+                </p>
+                <ol style="margin-left: 1.5rem; margin-top: 0.25rem; font-size: 0.85rem; color: var(--text-secondary);">
+                    <li>Klik tombol <strong>"Buka Chat Telegram"</strong> di bawah.</li>
+                    <li>Setelah chat Telegram terbuka, tekan <strong>Ctrl + V</strong> (Paste) pada kolom pesan.</li>
+                    <li>Tekan <strong>Enter</strong> untuk mengirim.</li>
+                </ol>
+            </div>
+            <div class="modal-footer">
+                <button id="modal-btn-copy" class="btn btn-secondary"><i class="fa-solid fa-copy"></i> Salin
+                    Ulang</button>
+                <button id="modal-btn-open" class="btn btn-primary"><i class="fa-solid fa-paper-plane"></i> Buka Chat
+                    Telegram</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
