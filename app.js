@@ -4,6 +4,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const btnRefresh = document.getElementById('btn-refresh');
     const templateInput = document.getElementById('message-template');
     const previewContent = document.getElementById('message-preview');
+    const previewEmployeeSelect = document.getElementById('preview-employee-select');
     const searchInput = document.getElementById('search-input');
     const filterTabs = document.querySelectorAll('.filter-tab');
     const contactsBody = document.getElementById('contacts-body');
@@ -117,13 +118,17 @@ document.addEventListener('DOMContentLoaded', () => {
             .replace(/{Nama}/g, employee.nama || '')
             .replace(/{Division}/g, employee.division || '')
             .replace(/{Role}/g, employee.role || '')
-            .replace(/{PIN}/g, employee.pin || '');
+            .replace(/{PIN}/g, employee.pin || '')
+            .replace(/{Pronoun}/g, employee.pronoun || '')
+            .replace(/{Sapaan}/g, employee.sapaan || '');
     }
 
     // --- Live Preview Handler ---
     function updatePreview() {
         if (contacts.length > 0) {
-            previewContent.textContent = compileTemplate(templateInput.value, contacts[0]);
+            const selectedIdx = previewEmployeeSelect ? parseInt(previewEmployeeSelect.value) || 0 : 0;
+            const employee = contacts[selectedIdx] || contacts[0];
+            previewContent.textContent = compileTemplate(templateInput.value, employee);
         } else {
             previewContent.textContent = 'Belum ada data karyawan untuk di-preview.';
         }
@@ -133,6 +138,10 @@ document.addEventListener('DOMContentLoaded', () => {
         updatePreview();
         localStorage.setItem(STORAGE_KEY_TEMPLATE, templateInput.value);
     });
+
+    if (previewEmployeeSelect) {
+        previewEmployeeSelect.addEventListener('change', updatePreview);
+    }
 
     // Variable badges click to insert
     document.querySelectorAll('.var-badge').forEach(badge => {
@@ -229,6 +238,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const indexPin = headers.findIndex(h => h.includes('pin'));
             const indexRole = headers.findIndex(h => h.includes('role') || h.includes('jabatan'));
             const indexStatus = headers.findIndex(h => h.includes('status'));
+            const indexGender = headers.findIndex(h => h.includes('jenis kelamin') || h.includes('gender') || h.includes('kelamin') || h.includes('sex') || h.includes('jk'));
 
             contacts = [];
             const savedStatuses = getSavedStatuses();
@@ -244,12 +254,33 @@ document.addEventListener('DOMContentLoaded', () => {
                 const division = row[indexDivision]?.trim() || '';
                 const pin = row[indexPin]?.trim() || '';
                 const role = row[indexRole]?.trim() || '';
+                const genderCol = indexGender !== -1 ? row[indexGender]?.trim().toUpperCase() : '';
                 
                 // Set clean status
                 const originalStatus = row[indexStatus]?.trim() || '-';
                 
                 // Create unique ID based on Name + PIN + Division
                 const id = `${nama}_${pin}_${division}`.replace(/\s+/g, '_');
+
+                // Determine sapaan and pronoun: "Bapak"/"Ibu" for President, Chief, Associate Chief; empty sapaan and "Kamu" pronoun for others
+                const roleLower = role.toLowerCase().trim();
+                const isHighPimpinan = roleLower === 'president' || roleLower === 'chief' || roleLower === 'associate chief';
+                
+                let sapaan = '';
+                let pronoun = 'Kamu';
+                
+                if (isHighPimpinan) {
+                    if (genderCol === 'L' || genderCol === 'M' || genderCol === 'MALE') {
+                        sapaan = 'Bapak ';
+                        pronoun = 'Bapak';
+                    } else if (genderCol === 'P' || genderCol === 'F' || genderCol === 'FEMALE') {
+                        sapaan = 'Ibu ';
+                        pronoun = 'Ibu';
+                    } else {
+                        sapaan = 'Bapak/Ibu ';
+                        pronoun = 'Anda';
+                    }
+                }
 
                 contacts.push({
                     id,
@@ -259,11 +290,21 @@ document.addEventListener('DOMContentLoaded', () => {
                     division,
                     pin,
                     role,
+                    sapaan,
+                    pronoun,
                     originalStatus: originalStatus === '-' || originalStatus === '' ? 'Pending' : originalStatus
                 });
             }
 
             showToast('Berhasil', `Berhasil memuat ${contacts.length} data karyawan.`, 'success');
+            
+            // Populate preview selector
+            if (previewEmployeeSelect) {
+                previewEmployeeSelect.innerHTML = contacts.map((c, idx) => {
+                    return `<option value="${idx}">${c.nama} (${c.role || 'No Role'})</option>`;
+                }).join('');
+            }
+
             renderTable();
             updateStats();
             updatePreview();

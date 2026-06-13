@@ -88,7 +88,7 @@
                     </div>
                     <div class="panel-body">
                         <div class="form-group">
-                            <label for="sheet-url">URL Google Sheet CSV (Tab "TEST")</label>
+                            <label for="sheet-url">URL Google Sheet CSV</label>
                             <input type="text" id="sheet-url" class="form-input"
                                 value="https://docs.google.com/spreadsheets/d/1EalCiN0K3wGACdQhizqCy8WgMbFWmWekPQxj1JvfqB4/gviz/tq?tqx=out:csv&gid=1059855069"
                                 placeholder="Masukkan URL export CSV Google Sheet">
@@ -105,15 +105,15 @@
                     <div class="panel-body">
                         <div class="form-group">
                             <label for="message-template">Edit Template:</label>
-                            <textarea id="message-template" class="form-input text-area" rows="8">Halo {Nama}👋🏻,
+                            <textarea id="message-template" class="form-input text-area" rows="8">Halo {Sapaan}{Nama} 👋🏻,
 
-Berikut adalah informasi akses Anda untuk Commitment Progress Dashboard:
+Berikut adalah informasi akses {Pronoun} untuk Commitment Progress Dashboard:
 📌 PIN Access: ||{PIN}||
 
-Kamu bisa mengakses dashboard melalui link berikut:
-https://digimasia-dashboard-commitment-prog.vercel.app/
+{Pronoun} bisa mengakses dashboard melalui link berikut:
+🔗 https://digimasia-dashboard-commitment-prog.vercel.app/
 
-Mohon simpan PIN Access ini dengan baik dan jangan dibagikan kepada orang lain demi keamanan data dashboard Anda. 
+Mohon simpan PIN Access ini dengan baik dan jangan dibagikan kepada orang lain demi keamanan data dashboard {Pronoun}. 
 
 Terima kasih!</textarea>
                             <div class="template-variables">
@@ -121,12 +121,20 @@ Terima kasih!</textarea>
                                 <span class="badge var-badge" data-var="{Division}">Division</span>
                                 <span class="badge var-badge" data-var="{Role}">Role</span>
                                 <span class="badge var-badge" data-var="{PIN}">PIN</span>
+                                <span class="badge var-badge" data-var="{Sapaan}">Sapaan</span>
+                                <span class="badge var-badge" data-var="{Pronoun}">Pronoun</span>
                             </div>
                         </div>
 
                         <div class="preview-box">
-                            <span class="preview-label">Live Preview (Baris Pertama):</span>
-                            <div id="message-preview" class="preview-content"></div>
+                            <div class="preview-selector-container"
+                                style="display: flex; flex-direction: column; gap: 0.4rem; margin-bottom: 0.75rem;">
+                                <span class="preview-label" style="margin-bottom: 0;">Preview:</span>
+                                <select id="preview-employee-select" class="form-input"
+                                    style="padding: 0.4rem 0.75rem; width: 100%; font-size: 0.85rem; background: rgba(15, 17, 23, 0.9); border: 1px solid var(--panel-border); border-radius: var(--radius-sm); color: white; cursor: pointer;"></select>
+                            </div>
+                            <div id="message-preview" class="preview-content"
+                                style="border-top: 1px solid rgba(255, 255, 255, 0.08); padding-top: 0.75rem;"></div>
                         </div>
                     </div>
                 </div>
