@@ -259,14 +259,14 @@ h1, h2, h3, .stat-value, .logo-area h1 {
 /* --- Main Structure --- */
 .main-content {
     display: grid;
-    grid-template-columns: 380px 1fr;
+    grid-template-columns: 380px minmax(0, 1fr);
     gap: 1.5rem;
     align-items: start;
 }
 
 @media (max-width: 1024px) {
     .main-content {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
     }
 }
 
@@ -618,6 +618,7 @@ tr:hover td {
 .cell-subtext {
     font-size: 0.75rem;
     color: var(--text-muted);
+    word-break: break-all;
 }
 
 .badge-delivery {
