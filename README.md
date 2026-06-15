@@ -13,11 +13,11 @@ Telegram PIN Blaster is a local web-based dashboard application designed to help
    * `{Role}`: Employee's job title/position.
    * `{PIN}`: Unique PIN access code.
    * `{Sapaan}`: Respectful greeting for leaders (`Bapak `/`Ibu `) based on gender, or empty `""` for regular staff.
-   * `{Pronoun}`: Sentence pronouns (`Bapak`/`Ibu`/`Anda` for leaders, and `Kamu` for other employees).
+   * `{Pronoun}`: Sentence pronouns (`Bapak`/`Ibu`/`Anda` for leaders, and `kamu` for other employees).
 3. **Automatic Greeting & Pronoun Detection**:
    * Determines formal greetings and pronouns (`Bapak` / `Ibu`) for senior leadership levels (*President*, *Chief*, *Associate Chief*).
    * Analyzes the **Jenis Kelamin** (Gender) column (L/P) to adjust gender-specific greetings automatically.
-   * Uses casual pronouns (`Kamu`) for roles outside the leadership category to keep the communication friendly and natural.
+   * Uses casual pronouns (`kamu`) for roles outside the leadership category to keep the communication friendly and natural.
 4. **Interactive Live Preview**: A dynamic dropdown selector to preview the final drafted message for each employee before sending.
 5. **Delivery Status Tracker**:
    * Delivery status (*Sent* or *Pending*) is saved locally in the browser using `localStorage`.

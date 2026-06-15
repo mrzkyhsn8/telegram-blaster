@@ -9,7 +9,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const filterTabs = document.querySelectorAll('.filter-tab');
     const contactsBody = document.getElementById('contacts-body');
     const toastContainer = document.getElementById('toast-container');
-    
+
     // Modal Elements
     const instructionModal = document.getElementById('instruction-modal');
     const modalClose = document.getElementById('modal-close');
@@ -17,7 +17,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const modalTextPreview = document.getElementById('modal-text-preview');
     const modalBtnCopy = document.getElementById('modal-btn-copy');
     const modalBtnOpen = document.getElementById('modal-btn-open');
-    
+
     // Stats Elements
     const statTotal = document.getElementById('stat-total');
     const statSent = document.getElementById('stat-sent');
@@ -47,7 +47,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function showToast(title, message, type = 'info') {
         const toast = document.createElement('div');
         toast.className = `toast ${type === 'success' ? 'toast-success' : type === 'warning' ? 'toast-warning' : ''}`;
-        
+
         let iconHtml = '<i class="fa-solid fa-circle-info text-primary toast-icon"></i>';
         if (type === 'success') {
             iconHtml = '<i class="fa-solid fa-circle-check text-success toast-icon"></i>';
@@ -62,9 +62,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 <div class="toast-msg">${message}</div>
             </div>
         `;
-        
+
         toastContainer.appendChild(toast);
-        
+
         // Remove toast after 4 seconds
         setTimeout(() => {
             toast.style.animation = 'toast-in 0.4s cubic-bezier(0.16, 1, 0.3, 1) reverse forwards';
@@ -79,11 +79,11 @@ document.addEventListener('DOMContentLoaded', () => {
         const lines = [];
         let row = [""];
         let insideQuote = false;
-        
+
         for (let i = 0; i < text.length; i++) {
             const char = text[i];
-            const nextChar = text[i+1];
-            
+            const nextChar = text[i + 1];
+
             if (char === '"') {
                 if (insideQuote && nextChar === '"') {
                     row[row.length - 1] += '"';
@@ -103,11 +103,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 row[row.length - 1] += char;
             }
         }
-        
+
         if (row.length > 1 || row[0] !== "") {
             lines.push(row);
         }
-        
+
         return lines;
     }
 
@@ -178,7 +178,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function updateStats() {
         const total = contacts.length;
         const savedStatuses = getSavedStatuses();
-        
+
         let sent = 0;
         contacts.forEach(c => {
             const currentStatus = savedStatuses[c.id] || c.originalStatus;
@@ -186,10 +186,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 sent++;
             }
         });
-        
+
         const pending = total - sent;
         const percent = total > 0 ? Math.round((sent / total) * 100) : 0;
-        
+
         statTotal.textContent = total;
         statSent.textContent = sent;
         statPending.textContent = pending;
@@ -224,7 +224,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             const csvText = await response.text();
             const rawRows = parseCSV(csvText);
-            
+
             if (rawRows.length < 2) {
                 throw new Error('Data sheet kosong atau format tidak sesuai.');
             }
@@ -255,20 +255,20 @@ document.addEventListener('DOMContentLoaded', () => {
                 const pin = row[indexPin]?.trim() || '';
                 const role = row[indexRole]?.trim() || '';
                 const genderCol = indexGender !== -1 ? row[indexGender]?.trim().toUpperCase() : '';
-                
+
                 // Set clean status
                 const originalStatus = row[indexStatus]?.trim() || '-';
-                
+
                 // Create unique ID based on Name + PIN + Division
                 const id = `${nama}_${pin}_${division}`.replace(/\s+/g, '_');
 
-                // Determine sapaan and pronoun: "Bapak"/"Ibu" for President, Chief, Associate Chief; empty sapaan and "Kamu" pronoun for others
+                // Determine sapaan and pronoun: "Bapak"/"Ibu" for President, Chief, Associate Chief; empty sapaan and "kamu" pronoun for others
                 const roleLower = role.toLowerCase().trim();
                 const isHighPimpinan = roleLower === 'president' || roleLower === 'chief' || roleLower === 'associate chief';
-                
+
                 let sapaan = '';
-                let pronoun = 'Kamu';
-                
+                let pronoun = 'kamu';
+
                 if (isHighPimpinan) {
                     if (genderCol === 'L' || genderCol === 'M' || genderCol === 'MALE') {
                         sapaan = 'Bapak ';
@@ -297,7 +297,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             showToast('Berhasil', `Berhasil memuat ${contacts.length} data karyawan.`, 'success');
-            
+
             // Populate preview selector
             if (previewEmployeeSelect) {
                 previewEmployeeSelect.innerHTML = contacts.map((c, idx) => {
@@ -328,7 +328,7 @@ document.addEventListener('DOMContentLoaded', () => {
         modalEmployeeName.textContent = contact.nama;
         modalTextPreview.textContent = messageText;
         instructionModal.style.display = 'flex';
-        
+
         // Define action for Open button
         modalBtnOpen.onclick = () => {
             // Try opening tg:// protocol first via temporary iframe
@@ -336,19 +336,19 @@ document.addEventListener('DOMContentLoaded', () => {
             iframe.style.display = 'none';
             iframe.src = tgUrl;
             document.body.appendChild(iframe);
-            
+
             setTimeout(() => {
                 document.body.removeChild(iframe);
             }, 1000);
-            
+
             // Also open web url in a new tab
             setTimeout(() => {
                 window.open(webUrl, '_blank');
             }, 100);
-            
+
             instructionModal.style.display = 'none';
         };
-        
+
         // Define action for Copy button
         modalBtnCopy.onclick = () => {
             navigator.clipboard.writeText(messageText).then(() => {
@@ -371,7 +371,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // --- Open Telegram & Copy Message ---
-    window.sendTelegramMessage = function(contactId) {
+    window.sendTelegramMessage = function (contactId) {
         const contact = contacts.find(c => c.id === contactId);
         if (!contact) return;
 
@@ -387,17 +387,17 @@ document.addEventListener('DOMContentLoaded', () => {
                 const parts = username.split('t.me/');
                 username = parts[parts.length - 1].split('?')[0].split('/')[0];
             }
-            
+
             // For username, we can put message directly in the URL
             const encodedText = encodeURIComponent(messageText);
             const tgUrl = `https://t.me/${username}?text=${encodedText}`;
-            
+
             // Copy message first just in case
             navigator.clipboard.writeText(messageText).then(() => {
                 showToast('Pesan Disalin & Membuka Telegram', `Mengirim PIN untuk ${contact.nama} via Username @${username}`, 'success');
                 saveStatus(contact.id, 'Terkirim');
                 renderTable();
-                
+
                 // Open link
                 window.open(tgUrl, '_blank');
             }).catch(err => {
@@ -421,7 +421,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 showToast('Pesan Disalin!', `PIN ${contact.nama} disalin ke clipboard.`, 'success');
                 saveStatus(contact.id, 'Terkirim');
                 renderTable();
-                
+
                 // Show instruction modal
                 showPhoneModal(contact, messageText, tgUrl, webUrl);
             }).catch(err => {
@@ -435,7 +435,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     // --- Toggle Status Manually ---
-    window.toggleStatus = function(contactId) {
+    window.toggleStatus = function (contactId) {
         const contact = contacts.find(c => c.id === contactId);
         if (!contact) return;
 
@@ -451,15 +451,15 @@ document.addEventListener('DOMContentLoaded', () => {
     // --- Render Table ---
     function renderTable() {
         const savedStatuses = getSavedStatuses();
-        
+
         // Filter & Search
         const filteredContacts = contacts.filter(c => {
             const currentStatus = savedStatuses[c.id] || c.originalStatus;
-            
+
             // Filter by Status Tab
             if (activeFilter === 'pending' && currentStatus !== 'Pending') return false;
             if (activeFilter === 'sent' && currentStatus !== 'Terkirim') return false;
-            
+
             // Search query filter
             if (searchQuery) {
                 const q = searchQuery.toLowerCase();
@@ -468,7 +468,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 const matchRole = c.role.toLowerCase().includes(q);
                 return matchName || matchDiv || matchRole;
             }
-            
+
             return true;
         });
 
@@ -488,7 +488,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const currentStatus = savedStatuses[c.id] || c.originalStatus;
             const hasProfileUrl = c.profileUrl && c.profileUrl !== '-';
             const hasPhone = c.phoneNumber && c.phoneNumber !== '-';
-            
+
             let methodHtml = '';
             if (hasProfileUrl) {
                 methodHtml = `<span class="badge-delivery tg-username"><i class="fa-brands fa-telegram"></i> ${c.profileUrl}</span>`;
@@ -501,7 +501,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const statusClass = currentStatus === 'Terkirim' ? 'status-sent' : 'status-pending';
             const statusIcon = currentStatus === 'Terkirim' ? '<i class="fa-solid fa-circle-check"></i>' : '<i class="fa-solid fa-clock"></i>';
 
-            const actionBtn = (hasProfileUrl || hasPhone) 
+            const actionBtn = (hasProfileUrl || hasPhone)
                 ? `<button onclick="sendTelegramMessage('${c.id}')" class="btn btn-primary btn-sm">
                       <i class="fa-solid fa-paper-plane"></i> Kirim
                    </button>`
