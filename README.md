@@ -77,15 +77,16 @@ To ensure the application can read the data correctly, create a table in Google 
 You can copy the following template into the template editor on the dashboard:
 
 ```text
-Halo {Sapaan}{Nama} 👋,
+Halo {Sapaan}{Nama} 👋🏻,
 
-Berikut adalah informasi akses {Pronoun} untuk Commitment Progress Dashboard:
-📌 PIN Access: ||{PIN}||
+Berikut adalah informasi akses {Pronoun} untuk **Commitment Progress Dashboard**:
 
-{Pronoun} bisa mengakses dashboard melalui link below:
-🔗 (URL Dashboard)
+🔐 **PIN Access**: ||{PIN}||
+🌐 **Dashboard**: (URL dashboard)
 
-Mohon simpan PIN Access ini dengan baik dan jangan dibagikan kepada orang lain demi keamanan data dashboard {Pronoun}. 
+PIN Access bersifat pribadi dan unik untuk setiap digimer. Mohon **simpan dengan baik dan tidak membagikannya kepada pihak lain** untuk menjaga keamanan data {Pronoun}. 
+
+Jika mengalami kendala, silakan menghubungi panitia. 
 
 Terima kasih!
 ```
